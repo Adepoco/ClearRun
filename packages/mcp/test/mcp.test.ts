@@ -700,3 +700,51 @@ test('llms-install.md tells Cline how to install and invents no tools', () => {
     assert.match(pkgGuide, new RegExp(name));
   }
 });
+
+test('API failures carry an actionable hint, and nothing is invented when the API omits details', async () => {
+  const cases: Array<{ status: number; body: Record<string, unknown>; expected: RegExp }> = [
+    { status: 401, body: { error: 'Unauthorized' }, expected: /account\/keys.*CLEARRUN_API_KEY/ },
+    { status: 429, body: { error: 'Rate limit exceeded', retryAfter: 30 }, expected: /Retry in 30 seconds\./ },
+    { status: 429, body: { error: 'Rate limit exceeded' }, expected: /Wait a moment, then retry\./ },
+    { status: 402, body: { error: 'Insufficient credits', creditsNeeded: 5, currentBalance: 2 }, expected: /needs 5 credits\. Current balance: 2\./ },
+    { status: 402, body: { error: 'Insufficient credits' }, expected: /needs more credits\./ },
+  ];
+  for (const { status, body, expected } of cases) {
+    const { fetch } = stubFetch(() => ({ status, body }));
+    await withClient({ apiKey: API_KEY, fetch, env: {} }, async (client) => {
+      const result = await client.callTool({ name: 'clearrun_score', arguments: { responseText: 'text' } });
+      assert.equal(result.isError, true);
+      const text = textOf(result as { content?: Array<{ type: string; text?: string }> });
+      assert.match(text, new RegExp(`returned ${status}`));
+      assert.match(text, expected);
+      assert.equal(text.includes(API_KEY), false);
+    });
+  }
+});
+
+test('API error messages do not pass server paths or internal service names to the caller', async () => {
+  const { fetch } = stubFetch(() => ({
+    status: 500,
+    body: { error: 'Unhandled error at /var/task/functions/_lib/score.js:88:13 (acme-core)' },
+  }));
+  await withClient({ apiKey: API_KEY, fetch, env: {} }, async (client) => {
+    const result = await client.callTool({ name: 'clearrun_score', arguments: { responseText: 'text' } });
+    assert.equal(result.isError, true);
+    const text = textOf(result as { content?: Array<{ type: string; text?: string }> });
+    assert.match(text, /returned 500/);
+    assert.match(text, /\[path\]/);
+    assert.equal(/functions|_lib|var\/task|acme-core/.test(text), false);
+  });
+});
+
+test('a network failure names ClearRun and keeps the cause', async () => {
+  const fetch: FetchLike = async () => {
+    throw new Error('connect ECONNREFUSED 127.0.0.1:443');
+  };
+  await withClient({ apiKey: API_KEY, fetch, env: {} }, async (client) => {
+    const result = await client.callTool({ name: 'clearrun_score', arguments: { responseText: 'text' } });
+    assert.equal(result.isError, true);
+    const text = textOf(result as { content?: Array<{ type: string; text?: string }> });
+    assert.match(text, /^ClearRun API request failed: .*ECONNREFUSED/);
+  });
+});

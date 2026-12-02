@@ -33,7 +33,7 @@ Call ClearRun from your own app, test suite, or service. `score` and `evaluate` 
 
 See **Get an API key** above. `createKernelClient()` does not throw when no key is configured, and it does not silently return a mock score. The first `score`, `evaluate`, or `chat` throws `MissingApiKeyError`.
 
-For local development only, pass `{ forceMock: true }` (or a `mock` options object). The mock returns schema-valid verdicts for local development.
+For local development only, pass `{ forceMock: true }` (or a `mock` options object). The mock returns schema-valid verdicts for local development. The mock never returns a real hosted score, so do not report its numbers as ClearRun scores.
 
 ## Install
 

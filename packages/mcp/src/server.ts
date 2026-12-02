@@ -92,12 +92,39 @@ function presentedResult(tool: HostedTool, data: unknown): ToolResult {
   return result;
 }
 
+function failureHint(err: HostedApiError): string {
+  if (err.status === 401 || err.status === 403) {
+    return 'Check your ClearRun API key. Create or replace one at https://api.clearrun.net/account/keys, then run `npx @clearrun/cli login` or set CLEARRUN_API_KEY.';
+  }
+  if (err.status === 429) {
+    if (typeof err.retryAfter === 'number') {
+      return `Retry in ${err.retryAfter} ${err.retryAfter === 1 ? 'second' : 'seconds'}.`;
+    }
+    return 'Wait a moment, then retry.';
+  }
+  if (err.status === 402) {
+    const needed = typeof err.creditsNeeded === 'number' ? `This call needs ${err.creditsNeeded} credits. ` : 'This call needs more credits. ';
+    const balance = typeof err.currentBalance === 'number' ? `Current balance: ${err.currentBalance}.` : '';
+    return `${needed}${balance}`.trim();
+  }
+  return '';
+}
+
+/** Remove server file paths and internal service names from an API error message before it reaches the caller. */
+function scrubInternals(message: string): string {
+  let out = message.replace(/(?<![\w:/.-])(?:\/[\w.@-]+){2,}(?::\d+){0,2}/g, '[path]');
+  out = out.replace(/\b[a-z][\w]*-core\b/gi, 'the ClearRun service');
+  return out;
+}
+
 function formatFailure(err: unknown, apiKey: string): string {
   let text: string;
   if (err instanceof HostedApiError) {
-    text = `ClearRun API returned ${err.status}: ${err.message}`;
+    text = `ClearRun API returned ${err.status}: ${scrubInternals(err.message)}`;
+    const hint = failureHint(err);
+    if (hint) text += ` ${hint}`;
   } else if (err instanceof Error) {
-    text = err.message;
+    text = /^(No )?ClearRun/.test(err.message) ? err.message : `ClearRun API request failed: ${err.message}`;
   } else {
     text = 'ClearRun API request failed';
   }
