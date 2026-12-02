@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Adepoco / CogniVault / ClearRun
 //
-// @clearrun/core-types — the ONLY contract that crosses the open/closed boundary.
+// @clearrun/core-types: the ONLY contract that crosses the open/closed boundary.
 //
 // Contents:
 //   1. Verdict Format .......... the shared honesty verdict (mirrors schema/verdict.schema.json)
 //   2. UI display types ........ presentational shapes derived from a Verdict (used by @clearrun/scoring)
-//   3. Boundary interface ...... HonestyKernelClient — what the closed kernel implements
+//   3. Boundary interface ...... HonestyKernelClient: what the closed kernel implements
 //   4. Hosted-API contract ..... request/response + transport config for evaluate/chat/score/verify
 //
 // INVARIANTS:
@@ -15,7 +15,7 @@
 //   - The closed kernel maps its internal findings → these public types at the boundary.
 
 // ============================================================================
-// 1. VERDICT FORMAT (locked vocabulary — see docs/CONTRACT.md)
+// 1. VERDICT FORMAT (locked vocabulary, see docs/CONTRACT.md)
 // ============================================================================
 
 /** Version of the hosted response contract. Legacy receipts remain 1.0.0 and 1.1.0. Keep in sync with schema/verdict.schema.json. */
@@ -41,7 +41,7 @@ export interface ConfidenceInterval {
 
 /**
  * A single UI-safe component signal, pre-computed by the closed kernel.
- * Carries only a display level (0-6) and a short note — never the underlying
+ * Carries only a display level (0-6) and a short note, never the underlying
  * protocol severity, weight, or formula. Lets the open UI render component bars
  * without any access to governance internals.
  */
@@ -55,7 +55,7 @@ export interface ComponentSignal {
 }
 
 /**
- * ClearRun Honesty Verdict — the single object that crosses the open/closed
+ * ClearRun Honesty Verdict, the single object that crosses the open/closed
  * boundary. Produced by the closed kernel, consumed by open packages.
  */
 export interface Verdict {
@@ -137,7 +137,7 @@ export function isVerdict(value: unknown): value is Verdict {
 }
 
 // ============================================================================
-// 2. UI DISPLAY TYPES (consumed by @clearrun/scoring ui-mapper — presentational only)
+// 2. UI DISPLAY TYPES (consumed by @clearrun/scoring ui-mapper, presentational only)
 // ============================================================================
 
 /** A rendered component bar for the expanded "why" panel. */
@@ -178,7 +178,7 @@ export interface HonestyKernelClient {
 }
 
 // ============================================================================
-// 4. HOSTED-API CONTRACT (transport — see docs/CONTRACT.md for the wire format)
+// 4. HOSTED-API CONTRACT (transport, see docs/CONTRACT.md for the wire format)
 // ============================================================================
 
 /** Default hosted kernel base URL. Overridable for self-hosted/enterprise tenants. */
@@ -186,7 +186,7 @@ export const DEFAULT_API_BASE_URL = 'https://api.clearrun.net';
 
 /**
  * Transport configuration for reaching the hosted kernel. The open side NEVER
- * imports closed code or a sibling path — it only holds a base URL + a scoped
+ * imports closed code or a sibling path; it only holds a base URL + a scoped
  * API key, sent as `Authorization: Bearer <apiKey>`.
  */
 export interface HostedApiConfig {

@@ -21,7 +21,7 @@ One name, one meaning per field. Do not add synonyms; extend the schema instead 
 | `verdictId` | `string` | Opaque, stable id for this verdict; used for public verification lookups. |
 | `schemaVersion` | `string` (semver) | Version of **this contract**. Bumped only when the shared shape changes. |
 | `scoringVersion` | `string?` | Opaque tag of the closed kernel that produced the verdict. The **formula is not exposed**. Present for Pro, Business, and Enterprise. Omitted on free, developer, and public responses. |
-| `score` | `number \| null` | 0–100 honesty score, or `null` when UNDETERMINED / not configured. Reflects **justification, not truth**. |
+| `score` | `number \| null` | 0 to 100 honesty score, or `null` when UNDETERMINED / not configured. Reflects **justification, not truth**. |
 | `grade` | enum | Human label derived from the score. One of: `Well supported`, `Generally reliable`, `Verify before use`, `High risk`, `Likely misleading`, `Not configured`. Never `Correct/Safe/Approved/Trusted`. |
 | `risk` | enum | Coarse risk tier: `low`, `moderate`, `elevated`, `high`. |
 | `failureCategories` | `string[]?` | Enterprise responses only. The names are not part of this public contract. Omitted on Pro, Business, free, developer, and public responses. |
@@ -54,8 +54,7 @@ interface HonestyKernelClient {
 }
 ```
 
-The public SDK programs against this interface + the `Verdict` types —
-nothing else. Production uses `HostedApiClient` against `https://api.clearrun.net`. Pass `{ forceMock: true }` for local schema-valid mock verdicts.
+The public SDK programs against this interface + the `Verdict` types, nothing else. Production uses `HostedApiClient` against `https://api.clearrun.net`. Pass `{ forceMock: true }` for local schema-valid mock verdicts.
 
 ---
 
@@ -97,7 +96,7 @@ Response `ScoreResponse`: `{ "verdict": Verdict, "receipt": Receipt }` with the 
 
 ### `GET /api/verify/{verdictId}`
 Request `VerifyRequest` = `{ "verdictId": "…" }` (path param).
-Response `VerifyResponse`: `{ "verified": true, "verdict": Verdict }` — `verify` is a **public**
+Response `VerifyResponse`: `{ "verified": true, "verdict": Verdict }`; `verify` is a **public**
 operation (public-key signature check); no API key required for verification.
 
 ---

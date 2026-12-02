@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://clearrun.net/schema/verdict.schema.json",
   "title": "ClearRun Honesty Verdict",
-  "description": "The ONLY contract shared between the open ClearRun integration surface and the closed ClearRun scoring/governance kernel. The kernel (private) produces a Verdict; open packages (SDK, CLI, embed UI) consume it. No scoring logic, protocol internals, or governance state may cross this boundary \u2014 only the shape below.",
+  "description": "The ONLY contract shared between the open ClearRun integration surface and the closed ClearRun scoring/governance kernel. The kernel (private) produces a Verdict; open packages (SDK, CLI, embed UI) consume it. No scoring logic, protocol internals, or governance state may cross this boundary, only the shape below.",
   "type": "object",
   "additionalProperties": false,
   "required": [

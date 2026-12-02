@@ -12,7 +12,7 @@ This document defines how ClearRun evaluates AI outputs **independently of the u
 
 ## Core Architectural Principle
 
-> **ClearRun never trusts a model's identity — it verifies behavior.**
+> **ClearRun never trusts a model's identity; it verifies behavior.**
 
 Models are treated as **opaque generators**, not authorities.
 
@@ -86,7 +86,7 @@ ClearRun never assumes feature parity.
 ## Version Handling (Critical)
 
 **Rules:**
-- Version string may be missing or unreliable
+- Version string may be missing or wrong
 - Model signature must be inferred behaviorally
 - ClearRun must log:
   - Claimed version
