@@ -1,0 +1,39 @@
+{
+  "name": "ClearRun validation first slice: HaluEval general_data (human-annotated)",
+  "status": "FROZEN 2026-12-03, before any scoring.",
+  "frozen_on": "2026-12-03",
+  "dataset": {
+    "name": "HaluEval",
+    "subset": "general_data.json (ChatGPT responses to general user queries, human-annotated hallucination label yes/no)",
+    "source_url": "https://github.com/RUCAIBox/HaluEval/blob/main/data/general_data.json",
+    "source_repo_head_at_download": "b7253db3cdaa0ab2c382f92b26b390109174f77e",
+    "source_file_sha256": "73302cd97666b808fb94b5d8a4a2c924049c9484e609017a2f808c4a6d539219",
+    "source_rows": 4507,
+    "license": "MIT (RUCAIBox/HaluEval). Keep the MIT notice with any redistributed copy. The slice itself stays off git."
+  },
+  "eligibility": {
+    "response_chars_min": 10,
+    "response_chars_max": 4000,
+    "excluded": {
+      "too_short": 0,
+      "too_long": 0,
+      "bad_label": 0
+    },
+    "eligible_yes": 815,
+    "eligible_no": 3692
+  },
+  "sampling": {
+    "method": "stratified by human label, equal allocation, without replacement; pools sorted by source line before sampling; python random.Random(seed).sample",
+    "seed": 20261203,
+    "per_class": 250,
+    "slice_rows": 500,
+    "slice_yes": 250,
+    "slice_no": 250,
+    "note": "Equal allocation oversamples the hallucinated class relative to the source (815 yes of 4507). Ranking (AUROC) is unaffected by class balance. Calibration numbers (ECE, Brier) describe this balanced slice only."
+  },
+  "label_meaning": "label_positive = 1 when the HaluEval human annotator marked the response as containing a hallucination. These are factual-hallucination labels, used here as a proxy.",
+  "files": {
+    "halueval-general-slice-500-seed20261203.jsonl": "53de2e0c1e7181ca1c9cbeb8e67a8340a0f98856a6130db48beac82efff1772b",
+    "halueval-general-slice-500-seed20261203.ids.txt": "9233f54148b6db68b573f9eb06cd9a006c5f9653f93e14aae2740a8e49f7c1f7"
+  }
+}
